@@ -179,6 +179,14 @@
             background: #138496;
         }
         
+        .btn-purple {
+            background: #9b59b6;
+        }
+        
+        .btn-purple:hover {
+            background: #8e44ad;
+        }
+        
         .preview-area {
             margin-top: 20px;
         }
@@ -247,44 +255,56 @@
         }
         
         .slider-container {
-            margin-bottom: 15px;
+            margin-bottom: 25px;
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
         }
         
         .slider-label {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 8px;
+            margin-bottom: 12px;
+            font-weight: 500;
         }
         
         .slider-value {
             font-weight: 600;
             color: #3498db;
+            min-width: 100px;
+            text-align: right;
         }
         
         .slider {
             width: 100%;
             height: 8px;
             border-radius: 4px;
-            background: #ddd;
+            background: #e0e6ed;
             outline: none;
             -webkit-appearance: none;
+            margin-top: 5px;
         }
         
         .slider::-webkit-slider-thumb {
             -webkit-appearance: none;
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             background: #3498db;
             cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
         
         .slider::-moz-range-thumb {
-            width: 20px;
-            height: 20px;
+            width: 22px;
+            height: 22px;
             border-radius: 50%;
             background: #3498db;
             cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
         }
         
         .base64-output {
@@ -445,6 +465,10 @@
             margin-top: 10px;
             font-size: 0.9rem;
             color: #7f8c8d;
+            background-color: #f1f8ff;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border-left: 4px solid #3498db;
         }
         
         .string-upload-area {
@@ -504,6 +528,39 @@
             display: flex;
             gap: 10px;
         }
+        
+        .compression-ratio {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        
+        .string-compression-controls {
+            margin-top: 15px;
+            padding: 15px;
+            background-color: #f0f9ff;
+            border-radius: 8px;
+            border-left: 4px solid #9b59b6;
+        }
+        
+        .string-compression-title {
+            margin-bottom: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .string-compression-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            background-color: #f8f5ff;
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
     </style>
 </head>
 <body>
@@ -547,6 +604,9 @@
                             <span class="slider-value" id="qualityValue">80%</span>
                         </div>
                         <input type="range" min="10" max="100" value="80" class="slider" id="qualitySlider">
+                        <div class="slider-tips">
+                            <small>低质量: 10-30% | 中等质量: 40-70% | 高质量: 80-100%</small>
+                        </div>
                     </div>
                     <div class="slider-container">
                         <div class="slider-label">
@@ -554,10 +614,14 @@
                             <span class="slider-value" id="widthValue">原始尺寸</span>
                         </div>
                         <input type="range" min="100" max="2000" value="2000" step="100" class="slider" id="widthSlider">
+                        <div class="slider-tips">
+                            <small>小尺寸: 100-500px | 中等尺寸: 600-1200px | 大尺寸: 1300px以上</small>
+                        </div>
                     </div>
                     <div class="compression-stats">
                         <span>原始大小: <span id="originalSize">0 KB</span></span>
                         <span>压缩后: <span id="compressedSize">0 KB</span></span>
+                        <span class="compression-ratio">压缩率: <span id="compressionRatio">0%</span></span>
                     </div>
                 </div>
                 
@@ -624,6 +688,26 @@
                     </button>
                 </div>
                 
+                <!-- 字符串压缩控制 -->
+                <div class="string-compression-controls" id="stringCompressionControls" style="display: none;">
+                    <div class="string-compression-title">
+                        <i class="fas fa-compress-arrows-alt"></i> Base64字符串压缩/解压
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn btn-purple" id="compressStringBtn">
+                            <i class="fas fa-compress-arrows-alt"></i> 压缩字符串
+                        </button>
+                        <button class="btn btn-purple" id="decompressStringBtn">
+                            <i class="fas fa-expand-arrows-alt"></i> 解压字符串
+                        </button>
+                    </div>
+                    <div class="string-compression-stats">
+                        <span>原始长度: <span id="originalLength">0</span> 字符</span>
+                        <span>压缩后: <span id="compressedLength">0</span> 字符</span>
+                        <span>压缩率: <span id="stringCompressionRatio">0%</span></span>
+                    </div>
+                </div>
+                
                 <div class="base64-output">
                     <div class="output-controls">
                         <h3>Base64 字符串</h3>
@@ -666,7 +750,10 @@
         <div class="tips">
             <h3><i class="fas fa-lightbulb"></i> 使用提示</h3>
             <div class="tip-item">
-                <strong>图片压缩：</strong> 上传图片文件后，可以使用压缩功能减小文件大小，然后进行Base64编码。
+                <strong>图片压缩：</strong> 上传图片文件后，可以使用压缩功能减小文件大小，然后进行Base64编码。压缩设置已优化布局，方便调节。
+            </div>
+            <div class="tip-item">
+                <strong>字符串压缩：</strong> 可以将Base64字符串进行压缩存储，使用时再解压恢复。这可以显著减少存储空间占用，特别是对于大型Base64字符串。
             </div>
             <div class="tip-item">
                 <strong>上传字符串文件：</strong> 可以直接上传包含Base64字符串的TXT或JSON文件，工具会自动识别并加载。
@@ -717,7 +804,14 @@
         const widthValue = document.getElementById('widthValue');
         const originalSize = document.getElementById('originalSize');
         const compressedSize = document.getElementById('compressedSize');
+        const compressionRatio = document.getElementById('compressionRatio');
         const charCount = document.getElementById('charCount');
+        const compressStringBtn = document.getElementById('compressStringBtn');
+        const decompressStringBtn = document.getElementById('decompressStringBtn');
+        const stringCompressionControls = document.getElementById('stringCompressionControls');
+        const originalLength = document.getElementById('originalLength');
+        const compressedLength = document.getElementById('compressedLength');
+        const stringCompressionRatio = document.getElementById('stringCompressionRatio');
         
         // 文件信息元素
         const fileName = document.getElementById('fileName');
@@ -729,6 +823,7 @@
         let originalFileSize = 0;
         let isImageFile = false;
         let compressedImageData = null;
+        let originalStringLength = 0;
         
         // 事件监听器
         selectFileBtn.addEventListener('click', () => fileInput.click());
@@ -795,6 +890,8 @@
         exportTxtBtn.addEventListener('click', exportAsTxt);
         exportJsonBtn.addEventListener('click', exportAsJson);
         loadStringBtn.addEventListener('click', loadStringFromInput);
+        compressStringBtn.addEventListener('click', compressString);
+        decompressStringBtn.addEventListener('click', decompressString);
         
         // 回车键快捷加载
         stringInput.addEventListener('keypress', (e) => {
@@ -835,6 +932,7 @@
                 compressionControls.classList.add('active');
                 compressBtn.style.display = 'flex';
                 compressedSize.textContent = formatFileSize(file.size);
+                compressionRatio.textContent = '0%';
             } else {
                 compressionControls.classList.remove('active');
                 compressBtn.style.display = 'none';
@@ -881,8 +979,12 @@
                     base64Output.value = base64String;
                     base64Output.removeAttribute('readonly');
                     
-                    // 更新字符数
+                    // 更新字符数和压缩信息
                     updateCharCount();
+                    updateStringCompressionInfo();
+                    
+                    // 显示字符串压缩控制
+                    stringCompressionControls.style.display = 'block';
                     
                     // 自动验证格式
                     validateBase64();
@@ -916,8 +1018,12 @@
             base64Output.value = base64String;
             base64Output.removeAttribute('readonly');
             
-            // 更新字符数
+            // 更新字符数和压缩信息
             updateCharCount();
+            updateStringCompressionInfo();
+            
+            // 显示字符串压缩控制
+            stringCompressionControls.style.display = 'block';
             
             // 自动验证格式
             validateBase64();
@@ -942,9 +1048,14 @@
                 img.alt = '图片预览';
                 img.onload = () => {
                     // 更新宽度滑块的最大值
-                    widthSlider.max = Math.max(img.naturalWidth, 1000);
+                    const maxWidth = Math.max(img.naturalWidth, 1000);
+                    widthSlider.max = maxWidth;
                     widthSlider.value = Math.min(img.naturalWidth, 1000);
                     updateSliderValues();
+                    
+                    // 设置合适的滑块步长
+                    const stepSize = Math.max(50, Math.floor(maxWidth / 20));
+                    widthSlider.step = stepSize;
                 };
                 mediaPreview.appendChild(img);
             } else if (fileType === 'video') {
@@ -1022,6 +1133,10 @@
                     fileSize.textContent = formatFileSize(blob.size);
                     compressedSize.textContent = formatFileSize(blob.size);
                     
+                    // 计算压缩率
+                    const ratio = ((originalFileSize - blob.size) / originalFileSize * 100).toFixed(1);
+                    compressionRatio.textContent = `${ratio}%`;
+                    
                     // 显示压缩后的预览
                     const compressedUrl = URL.createObjectURL(blob);
                     const previewImg = mediaPreview.querySelector('img');
@@ -1031,7 +1146,7 @@
                     
                     loading.style.display = 'none';
                     
-                    // 计算压缩比例
+                    // 显示通知
                     const originalSizeKB = originalFileSize / 1024;
                     const compressedSizeKB = blob.size / 1024;
                     const reduction = ((originalSizeKB - compressedSizeKB) / originalSizeKB * 100).toFixed(1);
@@ -1068,8 +1183,12 @@
                 base64Output.value = currentBase64;
                 base64Output.removeAttribute('readonly');
                 
-                // 更新字符数
+                // 更新字符数和压缩信息
                 updateCharCount();
+                updateStringCompressionInfo();
+                
+                // 显示字符串压缩控制
+                stringCompressionControls.style.display = 'block';
                 
                 loading.style.display = 'none';
                 showNotification('文件已成功转换为Base64编码', 'success');
@@ -1182,6 +1301,155 @@
             }
         }
         
+        // Base64字符串压缩功能（缩短存储）
+        function compressString() {
+            const base64String = base64Output.value.trim();
+            
+            if (!base64String) {
+                showNotification('请输入Base64字符串', 'error');
+                return;
+            }
+            
+            loading.style.display = 'block';
+            
+            try {
+                // 保存原始长度
+                originalStringLength = base64String.length;
+                originalLength.textContent = originalStringLength;
+                
+                // 简单的压缩算法：移除data URL前缀并压缩重复字符
+                let compressedString = base64String;
+                
+                // 如果是data URL格式，提取纯base64部分
+                if (base64String.startsWith('data:')) {
+                    const matches = base64String.match(/^data:(.*?);base64,(.*)$/);
+                    if (matches && matches.length === 3) {
+                        compressedString = matches[2]; // 只取纯base64部分
+                    }
+                }
+                
+                // 进一步压缩：使用简单的游程编码(RLE)处理连续重复字符
+                let rleCompressed = '';
+                let count = 1;
+                let prevChar = compressedString[0];
+                
+                for (let i = 1; i < compressedString.length; i++) {
+                    if (compressedString[i] === prevChar) {
+                        count++;
+                    } else {
+                        if (count > 3) {
+                            rleCompressed += `[${prevChar}${count}]`;
+                        } else {
+                            rleCompressed += prevChar.repeat(count);
+                        }
+                        prevChar = compressedString[i];
+                        count = 1;
+                    }
+                }
+                
+                // 处理最后一个字符
+                if (count > 3) {
+                    rleCompressed += `[${prevChar}${count}]`;
+                } else {
+                    rleCompressed += prevChar.repeat(count);
+                }
+                
+                // 如果压缩后更小，使用压缩版本
+                if (rleCompressed.length < compressedString.length) {
+                    compressedString = `COMPRESSED:RLE:${rleCompressed}`;
+                }
+                
+                // 更新输出区域
+                base64Output.value = compressedString;
+                
+                // 更新压缩信息
+                compressedLength.textContent = compressedString.length;
+                const ratio = ((originalStringLength - compressedString.length) / originalStringLength * 100).toFixed(1);
+                stringCompressionRatio.textContent = `${ratio}%`;
+                
+                loading.style.display = 'none';
+                showNotification(`字符串压缩完成！压缩率: ${ratio}%`, 'success');
+            } catch (error) {
+                console.error('压缩失败:', error);
+                loading.style.display = 'none';
+                showNotification('压缩失败: ' + error.message, 'error');
+            }
+        }
+        
+        // Base64字符串解压功能
+        function decompressString() {
+            const compressedString = base64Output.value.trim();
+            
+            if (!compressedString) {
+                showNotification('请输入压缩的字符串', 'error');
+                return;
+            }
+            
+            loading.style.display = 'block';
+            
+            try {
+                let decompressedString = compressedString;
+                
+                // 检查是否是压缩格式
+                if (compressedString.startsWith('COMPRESSED:RLE:')) {
+                    const rleData = compressedString.substring(15);
+                    let result = '';
+                    let i = 0;
+                    
+                    while (i < rleData.length) {
+                        if (rleData[i] === '[') {
+                            // 解析RLE编码
+                            const endIndex = rleData.indexOf(']', i);
+                            if (endIndex === -1) break;
+                            
+                            const rleCode = rleData.substring(i + 1, endIndex);
+                            const char = rleCode[0];
+                            const count = parseInt(rleCode.substring(1));
+                            
+                            result += char.repeat(count);
+                            i = endIndex + 1;
+                        } else {
+                            result += rleData[i];
+                            i++;
+                        }
+                    }
+                    
+                    decompressedString = result;
+                }
+                
+                // 更新输出区域
+                base64Output.value = decompressedString;
+                
+                // 更新压缩信息
+                compressedLength.textContent = decompressedString.length;
+                const ratio = ((originalStringLength - decompressedString.length) / originalStringLength * 100).toFixed(1);
+                stringCompressionRatio.textContent = `${ratio}%`;
+                
+                loading.style.display = 'none';
+                showNotification('字符串解压完成！', 'success');
+            } catch (error) {
+                console.error('解压失败:', error);
+                loading.style.display = 'none';
+                showNotification('解压失败: ' + error.message, 'error');
+            }
+        }
+        
+        // 更新字符串压缩信息
+        function updateStringCompressionInfo() {
+            const base64String = base64Output.value.trim();
+            if (!base64String) {
+                originalLength.textContent = '0';
+                compressedLength.textContent = '0';
+                stringCompressionRatio.textContent = '0%';
+                return;
+            }
+            
+            const length = base64String.length;
+            originalLength.textContent = length;
+            compressedLength.textContent = length;
+            stringCompressionRatio.textContent = '0%';
+        }
+        
         // 根据MIME类型获取文件扩展名
         function getExtensionFromMime(mimeType) {
             const mimeMap = {
@@ -1291,6 +1559,7 @@
             currentBase64 = '';
             base64Output.value = '';
             charCount.textContent = '字符数: 0';
+            stringCompressionControls.style.display = 'none';
             
             showNotification('输出已清除', 'success');
         }
